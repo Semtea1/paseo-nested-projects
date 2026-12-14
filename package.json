@@ -1,0 +1,27 @@
+{
+  "name": "paseo-nested-projects",
+  "private": true,
+  "version": "0.2.0",
+  "files": [
+    "paseo-plugin.json",
+    "OVERVIEW.md",
+    "index.client.tsx",
+    "index.server.ts",
+    "client/",
+    "server/",
+    "shared/"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsc test/nesting-check.ts test/session-path-check.ts client/project-nesting.ts server/session-file.ts --module commonjs --target ES2020 --moduleResolution node --outDir .tmp-check --skipLibCheck --strict && node .tmp-check/test/nesting-check.js && node .tmp-check/test/session-path-check.js && rm -rf .tmp-check"
+  },
+  "devDependencies": {
+    "@getpaseo/plugin": "0.19.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "~19.2.0",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "typescript": "^5.9.3",
+    "zod": "^4.4.3"
+  }
+}

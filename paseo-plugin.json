@@ -1,0 +1,7 @@
+{
+  "id": "paseo-nested-projects",
+  "name": "Paseo Nested Projects",
+  "requirements": {
+    "paseo": ">=0.19.1"
+  }
+}
