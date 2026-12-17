@@ -22,15 +22,15 @@ function check(label: string, actual: unknown, expected: unknown) {
 }
 
 // Claude Code 把工作目录里每个非字母数字字符换成一个短横线。
-check("claude-dir", claudeProjectDirName("E:\\temp\\00_skills\\app"), "E--temp-00-skills-app");
+check("claude-dir", claudeProjectDirName("C:\\dev\\app"), "C--dev-app");
 check("claude-dir-posix", claudeProjectDirName("/home/tester/app"), "-home-tester-app");
 
 // pi / omp 用首尾各两个短横线包住、分隔符逐个替换的目录名。
-check("pi-dir", piProjectDirName("E:\\temp\\00_skills\\app"), "--E--temp-00_skills-app--");
+check("pi-dir", piProjectDirName("C:\\dev\\app"), "--C--dev-app--");
 check("pi-dir-posix", piProjectDirName("/home/tester/app"), "---home-tester-app--");
 
 // 句柄只有绝对路径才当作文件位置，会话 ID 与插件私有 JSON 都不算。
-check("handle-win", handleLooksLikePath("C:\\Users\\me\\.pi\\sessions\\a.jsonl"), true);
+check("handle-win", handleLooksLikePath("C:\\Users\\tester\\.pi\\sessions\\a.jsonl"), true);
 check("handle-posix", handleLooksLikePath("/home/me/.pi/sessions/a.jsonl"), true);
 check("handle-id", handleLooksLikePath("01a27389-15c5-774d-97fc-73cbdb9d155f"), false);
 check("handle-plugin-json", handleLooksLikePath('plugin:{"version":1}'), false);
@@ -45,17 +45,17 @@ check("uuidv4-time", sessionTimestamp("17aed0a7-7d5f-4550-98ed-7f4a2b3502e9"), n
 const pi = planSessionCandidates(
   {
     provider: "pi",
-    cwd: "E:\\temp\\app",
+    cwd: "C:\\dev\\app",
     sessionId: "01a27389-15c5-774d-97fc-73cbdb9d155f",
-    nativeHandle: "C:\\Users\\me\\.pi\\agent\\sessions\\--E--temp-app--\\2026-12-14T07-51-33-574Z_01a27389.jsonl",
+    nativeHandle: "C:\\Users\\tester\\.pi\\agent\\sessions\\--C--dev-app--\\2026-12-14T07-51-33-574Z_01a27389.jsonl",
   },
   home,
   join,
 );
 check("pi-exact", pi.exactFiles, [
-  "C:\\Users\\me\\.pi\\agent\\sessions\\--E--temp-app--\\2026-12-14T07-51-33-574Z_01a27389.jsonl",
+  "C:\\Users\\tester\\.pi\\agent\\sessions\\--C--dev-app--\\2026-12-14T07-51-33-574Z_01a27389.jsonl",
 ]);
-check("pi-search-dir", pi.searchDirs[0]?.dir, "/home/tester/.pi/agent/sessions/--E--temp-app--");
+check("pi-search-dir", pi.searchDirs[0]?.dir, "/home/tester/.pi/agent/sessions/--C--dev-app--");
 check("pi-unsupported", pi.unsupported, false);
 
 // claude：句柄只是会话 ID，路径要靠目录命名规则推导，并保留全局扫描兜底。
