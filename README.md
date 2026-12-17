@@ -163,22 +163,22 @@
     "/users/dev/repos/commerce-backend": "/users/dev/work/commerce-hub"
   },
   "roots": [
-    "e:/temp/paseo-verify/demo-projects/incubator/owl"
+    "e:/demo/incubator/owl"
   ],
   "collapsed": [
-    "e:/temp/paseo-verify/demo-projects/notes"
+    "e:/demo/notes"
   ],
   "labels": {
-    "e:/temp/paseo-verify/demo-projects/incubator/owl": {
+    "e:/demo/incubator/owl": {
       "name": "Owl Agent",
       "icon": "Bot",
       "color": "#E67E33"
     },
-    "e:/temp/paseo-verify/demo-projects/platform/api": {
+    "e:/demo/platform/api": {
       "icon": "Terminal",
       "color": "#2F7CF6"
     },
-    "e:/temp/paseo-verify/demo-projects/platform/web": {
+    "e:/demo/platform/web": {
       "icon": "Rocket",
       "color": "#E05252"
     },
@@ -215,31 +215,31 @@ import {
 } from "./client/project-nesting";
 
 const paths = [
-  "E:/temp/00_skills",
-  "E:/temp/24_project",
-  "E:/temp/24_project/owl",
-  "E:/temp/00_skills/app-extra",
+  "/users/dev/app",
+  "/users/dev/shop",
+  "/users/dev/shop/owl",
+  "/users/dev/app/app-extra",
 ];
 
 // 1. 自动按目录层级解析父子关系
 const autoParents = resolveProjectParents(paths, {}, []);
-// => e:/temp/24_project/owl      -> e:/temp/24_project
-// => e:/temp/00_skills/app-extra -> e:/temp/00_skills
+// => /users/dev/shop/owl      -> /users/dev/shop
+// => /users/dev/app/app-extra -> /users/dev/app
 
-// 2. 将位于 24_project 目录下的 owl 移到最外层（自动写入 roots 置顶）
+// 2. 将位于 shop 目录下的 owl 移到最外层（自动写入 roots 置顶）
 const emptyLayout: NestingLayout = { parents: {}, collapsed: [] };
 const toRoot = planReparent({
-  dragged: "E:/temp/24_project/owl",
+  dragged: "/users/dev/shop/owl",
   target: null,
   paths,
   layout: emptyLayout,
 });
-// => { parents: {}, roots: ["e:/temp/24_project/owl"] }
+// => { parents: {}, roots: ["/users/dev/shop/owl"] }
 
 // 3. 防环拦截：试图将父项目拖入其子项目会返回 null（拒绝操作）
 const cycleAttempt = planReparent({
-  dragged: "E:/temp/24_project",
-  target: "E:/temp/24_project/owl",
+  dragged: "/users/dev/shop",
+  target: "/users/dev/shop/owl",
   paths,
   layout: emptyLayout,
 });
@@ -248,12 +248,12 @@ const cycleAttempt = planReparent({
 // 4. 构建最终渲染行（折叠父节点时，子树与工作区一并隐藏）
 const rows = buildProjectRows(
   [
-    { key: "E:/temp/24_project", refs: ["ws-1"] },
-    { key: "E:/temp/24_project/owl", refs: ["ws-2"] },
+    { key: "e:/demo/shop", refs: ["ws-1"] },
+    { key: "e:/demo/shop/owl", refs: ["ws-2"] },
   ],
-  { parents: {}, collapsed: ["e:/temp/24_project"] },
+  { parents: {}, collapsed: ["e:/demo/shop"] },
 );
-// => [{ path: "e:/temp/24_project", refs: ["ws-1"], depth: 0 }]
+// => [{ path: "e:/demo/shop", refs: ["ws-1"], depth: 0 }]
 ```
 
 完整断言用例见 [`test/nesting-check.ts`](test/nesting-check.ts)。
@@ -276,16 +276,31 @@ paseo daemon status --json
 paseo reload --json
 ```
 
-### 2. 从本地目录安装
+### 2. 从 GitHub 安装
 
-使用插件目录的**绝对路径**安装：
+```bash
+paseo plugin add github:<your-account>/paseo-nested-projects
+```
+
+安装后升级：
+
+```bash
+paseo plugin update paseo-nested-projects
+```
+
+> 私有仓库：clone 由 Paseo 后台 daemon 执行，不是你的终端。daemon 必须已具备访问该仓库的凭据，否则会在安装那一刻失败。安装在 `~/.paseo/plugins/` 下的托管副本会被 `update` 覆盖、`remove` 删除，**不要在那里改代码**。
+
+### 3. 从本地目录安装（开发用）
+
+先把本仓库 clone 到任意位置，再使用该插件目录的**绝对路径**安装：
 
 ```powershell
 # Windows (PowerShell)
-cd E:\temp\00_skills\paseo-plugins\paseo-nested-projects
+git clone https://github.com/<your-account>/paseo-nested-projects.git
+cd paseo-nested-projects
 npm install
 npm run typecheck
-paseo plugin install E:\temp\00_skills\paseo-plugins\paseo-nested-projects
+paseo plugin install (Get-Location).Path
 ```
 
 ```bash
@@ -303,7 +318,7 @@ paseo plugin ls
 # 预期看到 paseo-nested-projects 状态为 running
 ```
 
-### 3. 在 Paseo 中切换侧边栏视图
+### 4. 在 Paseo 中切换侧边栏视图
 
 安装插件**不会**自动替换默认侧边栏，需在设置中手动选择一次：
 
